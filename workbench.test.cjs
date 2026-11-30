@@ -25,3 +25,13 @@ test("multiple placements survive packet and worker prompt export",()=>{
  for(const placement of placements)assert.ok(handoff.includes(placement));
  assert.equal(p.policy.autoSubmit,false);
 });
+
+test("catalog thumbnail is pinned to the exact known product and variant",()=>{
+ const show=id=>makeBatch({...brief,id}).offer.productImage;
+ assert.match(show("shopify:7768438931552:43014714720352"),/^https:\/\/cdn\.shopify\.com\//);
+ assert.equal(show("7768438931552"),show("gid://shopify/Product/7768438931552"));
+ assert.equal(show("shopify:7768438931552:43014714720353"),undefined);
+ assert.equal(show("7768438931553"),undefined);
+ assert.equal(show(brief.id),undefined);
+ assert.equal(makeBatch({...brief,productImage:"https://example.com/not-allowed"}).offer.productImage,undefined);
+});
