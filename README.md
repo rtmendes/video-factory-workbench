@@ -1,5 +1,25 @@
 # Video Factory Workbench
 
+## Primary repository
+
+This is the source of truth for the consolidated Video Factory Workbench. Review changes through GitHub pull requests against main. The private browser app is a separate deployment; a GitHub push does not deploy it.
+
+- [Private live workbench](https://video-factory-workbench.mahara77.chatgpt.site/#vf-brief)
+- [Gemini workflow and visual-design audit handoff](https://docs.google.com/document/d/1DAX6IDpP_6oGrBnlVVbQIimEPvnY8B3vihKMM7sFKyA/edit)
+- [Media Studio operating map, SOPs and agent prompts](https://docs.google.com/document/d/1S5Z2GMaWMq6giIlu2IiNdpe37Vq8kupTW6YfDVo_SEY/edit)
+
+The deployed app baseline is commit [7b71836](https://github.com/rtmendes/video-factory-workbench/commit/7b71836d98469d40bf9e9c889d53c2cddaaf81b6). It includes the catalog-confirmed thumbnail for the Love Knot pilot and multi-select placements. Product thumbnails are not a general live Shopify lookup. Offer Factory and Elite Writer remain separate source apps; the Faceless Director sample is a pinned snapshot, not a live import. Do not commit private account data, credentials, signed URLs, or generated production outputs.
+
+### File map
+
+- `dist/index.html`: workbench shell.
+- `dist/workbench.js`: brief, controls, product thumbnail matching and packet exports.
+- `dist/merged.js` / `dist/merged.css`: integrated workflow and layout.
+- `dist/visual.js` / `dist/visual.css` / `dist/media/`: visuals and sample media.
+- `dist/faceless-snapshot.json`: preserved 41-scene example.
+- `workbench.test.cjs`: regression suite. Run `node --test workbench.test.cjs`.
+- `render-visual-samples.html` and `render-visual-samples-server.cjs`: local media sample tools.
+
 Buildless Web Component. Load dist/workbench.js, then mount <video-workbench></video-workbench>. Use one instance per page. The companion index.html contains the required styles. For an independent surface, use the owner-private workbench link instead of embedding across domains.
 
 ## Brief contract (one offer per batch)
