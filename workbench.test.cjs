@@ -8,3 +8,20 @@ test("bounded, no duplicate keys, diverse formats, contiguous timing",()=>{const
 test("minimum fields and HTTPS URL validation",()=>{assert.ok(validate({}).length>10);assert.ok(validate({...brief,destination:"javascript:alert(1)"}).length);assert.ok(validate({...brief,ready:true}).length)});
 test("destination withheld until checked; different engagement goals",()=>{const d={...brief,types:["Paid ad"],styles:["Cinematic product"],scenarios:["Discover the problem"],engagement:["Visit verified offer","Comment on a decision"],count:2,destination:"https://example.com/offer"};const p=makeBatch(d);assert.match(p.variants[0].shots.at(-1).voiceover,/review the example/i);assert.match(p.variants[1].shots.at(-1).voiceover,/tell us why/i);assert.match(makeBatch({...d,destinationChecked:true}).variants[0].shots.at(-1).firstFrame,/https:\/\/example.com/)});
 test("immutable no-spend policy, provider handoff and caption export",()=>{const p=makeBatch(brief),v=p.variants[0];assert.equal(p.policy.maxSpendUsd,0);assert.equal(p.policy.autoSubmit,false);assert.match(prompt(p,v,"reap"),/existing rough cut/);assert.match(prompt(p,v,"OpenArt"),/contact sheet/);assert.match(srt(v),/00:00:00,000 --> /)});
+
+const {canonicalPlacements}=require("./dist/merged.js");
+test("legacy singleton placement migrates, blank stays internal",()=>{
+ assert.deepEqual(canonicalPlacements({placement:"YouTube landscape"}),["YouTube landscape"]);
+ assert.deepEqual(canonicalPlacements({placement:"Unspecified / internal"}),[]);
+ assert.deepEqual(canonicalPlacements(undefined),[]);
+});
+test("multiple placements survive packet and worker prompt export",()=>{
+ const placements=canonicalPlacements({placements:["Instagram Reels","TikTok","YouTube landscape","TikTok","made up"],placement:"Course player"});
+ assert.deepEqual(placements,["Instagram Reels","TikTok","YouTube landscape"]);
+ const p=makeBatch({...brief,workflow:{lane:"offer",placement:placements[0],placements}});
+ const saved=JSON.parse(JSON.stringify(p));
+ assert.deepEqual(canonicalPlacements(saved.workflow),placements);
+ const handoff=prompt(p,p.variants[0],"Claude / IDE");
+ for(const placement of placements)assert.ok(handoff.includes(placement));
+ assert.equal(p.policy.autoSubmit,false);
+});
